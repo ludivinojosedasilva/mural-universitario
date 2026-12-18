@@ -1,122 +1,146 @@
-# Mural Universitário — T3 de Programação Web
+# Mural Universitário
 
-Alternativa A: PWA de publicações universitárias, com preferências por categoria, API REST em Node.js/Express, MongoDB e Web Push. O administrador publica exclusivamente pelo terminal. Projeto didático, sem autenticação completa de estudantes, conforme o enunciado.
+![Ícone do Mural Universitário](public/icons/icon-192.png)
 
-## 1. Configuração no Windows
+Aplicação web progressiva (PWA) desenvolvida para facilitar a divulgação de informações e oportunidades na comunidade acadêmica. O estudante seleciona as categorias de seu interesse, consulta publicações personalizadas e pode receber notificações quando uma nova publicação correspondente é cadastrada.
 
-1. Extraia o ZIP em uma pasta, por exemplo `C:\Projetos\MuralUniversitario`.
-2. Instale Node.js LTS (versão 22 ou superior), MongoDB Community Server e MongoDB Compass, se ainda não os possuir. Instale o MongoDB como serviço do Windows. Use VS Code para abrir a pasta que contém `package.json`.
-3. Abra um terminal CMD no VS Code e execute:
+Projeto acadêmico da disciplina de Programação Web — Alternativa A.
 
-```cmd
-node -v
-npm -v
-sc query MongoDB
+## Funcionalidades
+
+- Identificação simplificada do estudante por matrícula ou identificador.
+- Seleção e armazenamento das sete categorias de interesse.
+- Consulta de publicações filtradas pelas preferências salvas.
+- Cadastro de publicações pelo administrador via linha de comando.
+- Notificações Web Push direcionadas aos estudantes interessados.
+- Interface responsiva e recursos de instalação como PWA.
+- Suporte a múltiplas inscrições Push por estudante.
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js, Express |
+| Banco de dados | MongoDB |
+| Comunicação | API REST, HTTP, Fetch API e JSON |
+| PWA e notificações | Web App Manifest, Service Worker, Web Push, VAPID |
+| Ferramentas | npm, Git, ngrok (testes) |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    A["Estudante / PWA"] <-->|HTTP / JSON| B["API REST / Express"]
+    C["Administrador / CLI"] -->|POST| B
+    B <-->|Consultas e gravações| D[("MongoDB")]
+    B --> E["Serviço Web Push"]
+    E --> F["Service Worker"]
+    F --> G["Notificação"]
+```
+
+O servidor registra a publicação no MongoDB, consulta os estudantes interessados na categoria e envia as notificações aos dispositivos inscritos. O frontend consulta as publicações por meio da API REST; ele não acessa diretamente o banco de dados.
+
+<!-- Adicione capturas reais aqui quando estiverem disponíveis.
+## Demonstração
+![Interface do mural](docs/imagens/mural.png)
+![Notificação no smartphone](docs/imagens/notificacao.png)
+-->
+
+## Como executar
+
+### Pré-requisitos
+
+- Node.js 22 ou superior, com npm
+- MongoDB Community Server em execução ou uma conexão MongoDB configurada
+- Navegador compatível com Service Worker e Web Push
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/ludivinojosedasilva/mural-universitario.git
+cd mural-universitario
 npm install
 npm run setup
 ```
 
-Se o MongoDB estiver parado, execute `net start MongoDB` em um CMD aberto como administrador. Se não houver serviço, configure a instalação antes de continuar. O Compass é opcional, mas facilita a apresentação. Conecte-o em `mongodb://127.0.0.1:27017`.
+O comando de configuração cria o arquivo `.env` com um token administrativo e o par de chaves VAPID. Confira a URI de conexão do MongoDB e substitua o e-mail de exemplo em `VAPID_SUBJECT` por um e-mail de contato. Não compartilhe o arquivo `.env` nem regenere as chaves sem necessidade.
 
-O comando `npm run setup` cria `.env` a partir do modelo `.env.example`, gera duas chaves VAPID e um token administrativo aleatório. Não compartilhe esse arquivo. Edite `VAPID_SUBJECT=mailto:estudante@example.com` substituindo o e-mail de exemplo pelo seu e-mail de contato. Se necessário, altere a URI do MongoDB. Mantenha as chaves para que as inscrições já existentes continuem funcionando.
+Inicie o servidor:
 
-## 2. Executar
-
-No terminal 1, dentro da pasta do projeto:
-
-```cmd
+```bash
 npm start
 ```
 
-Abra `http://localhost:5000` no Chrome. O endereço `http://localhost:5000/api/saude` deverá responder `{"status":"ok","banco":"MongoDB"}`. O banco `mural_universitario` e suas três coleções são preparados automaticamente. Não é necessário criar manualmente um esquema SQL.
+Acesse [http://localhost:5000](http://localhost:5000). O endpoint `/api/saude` verifica a conexão com o banco.
 
-Na interface, informe um identificador fictício como `aluno01`, marque Moradia e Estágios, salve as preferências e, se desejar testar push no navegador, clique em Ativar notificações e permita a solicitação.
+### Cadastro de publicações
 
-No terminal 2, na mesma pasta (mantenha o servidor aberto):
+Em outro terminal, com o servidor em execução:
 
-```cmd
-node linhaComando.js moradia "Aluga-se apartamento próximo à universidade."
-node linhaComando.js estagios "Vaga de estágio em desenvolvimento web."
-node linhaComando.js eventos "Semana acadêmica de tecnologia."
+```bash
+node linhaComando.js moradia "Apartamento disponível próximo à universidade"
+node linhaComando.js estagios "Vaga de estágio em desenvolvimento web"
+node linhaComando.js eventos "Semana acadêmica de tecnologia"
 ```
 
-Use aspas duplas no CMD. Categorias aceitas: `moradia`, `doacao`, `noticias`, `eventos`, `estagios`, `projetos`, `outros`. Os nomes completos também são aceitos quando entre aspas. O terminal mostra o ID da publicação, quantidade de interessados, dispositivos inscritos e resultado de envio. Uma publicação pode ser cadastrada mesmo sem assinaturas push.
+O comando envia a categoria e o texto da publicação para a API administrativa. A aplicação utiliza um token administrativo no backend.
 
-## 3. Testar no smartphone usando ngrok
+### Testes no smartphone
 
-Instale o ngrok pelo site oficial https://ngrok.com/download e configure o authtoken da sua conta, seguindo as instruções do painel. Não compartilhe o authtoken. No terminal 3:
+Para uma demonstração temporária com HTTPS, configure o ngrok e execute em outro terminal:
 
-```cmd
+```bash
 ngrok http 5000
 ```
 
-Abra o endereço HTTPS exibido pelo ngrok no smartphone. Se houver tela de aviso do túnel, prossiga para a página. No Android/Chrome, use Instalar app ou o menu do navegador para adicionar à tela inicial. No iPhone, use Safari, Compartilhar e Adicionar à Tela de Início; abra o app instalado (Web Push no iOS/iPadOS 16.4 ou posterior, sujeito à compatibilidade do dispositivo).
+Abra a URL HTTPS no smartphone, identifique-se com um ID fictício, selecione e salve uma categoria e autorize as notificações. Utilize o navegador ou o aplicativo instalado para conferir a entrega. Mantenha o servidor e o túnel ativos durante a demonstração.
 
-Entre com um identificador de teste, selecione e salve Moradia e ative notificações. Faça uma publicação de Moradia no terminal 2. Depois faça uma publicação de Eventos e confirme que ela não aparece nem gera uma notificação para o aluno que selecionou apenas Moradia. Toque na notificação para abrir o app e ver o texto completo. Se possível teste outro estudante num dispositivo/perfil separado, com Eventos selecionado.
-
-**Importante:** `localhost` no celular é o próprio celular, não o computador. Use o endereço HTTPS do ngrok. Não feche os terminais do servidor e ngrok durante a demonstração. Mudança de URL do túnel significa outra origem web: poderá exigir nova instalação e ativação de push. O resultado "Push aceitos pelo serviço" não comprova recebimento físico; confira no smartphone.
-
-## 4. Estrutura do projeto
+## Estrutura do projeto
 
 ```text
-MuralUniversitario/
-  package.json               Dependências e comandos npm
-  .env.example               Modelo de configuração
-  servidor.js                Conexão MongoDB e inicialização do servidor
-  linhaComando.js            Aplicação administrativa (process.argv + fetch)
-  src/
-    api.js                   Rotas da API REST e persistência
-    regras.js                Categorias e validação
-    notificacoes.js          Seleção de destinatários e envio Web Push
-  public/
-    index.html               Interface do estudante
-    estilo.css               Layout responsivo
-    app.js                   Eventos da interface, fetch e inscrição push
-    manifest.webmanifest      Metadados da PWA
-    sw.js                    Service worker, cache e notificações
-    icons/                   Ícones do aplicativo
-  scripts/configurar.js      Geração de configuração e chaves
-  tests/                     Testes unitários
-  ROTEIRO_ESTUDO.md           Revisão e checklist de apresentação
+mural-universitario/
+├── public/
+│   ├── icons/
+│   ├── index.html
+│   ├── estilo.css
+│   ├── app.js
+│   ├── sw.js
+│   └── manifest.webmanifest
+├── src/
+│   ├── api.js
+│   ├── notificacoes.js
+│   └── regras.js
+├── scripts/
+│   └── configurar.js
+├── tests/
+├── servidor.js
+├── linhaComando.js
+├── package.json
+├── .env.example
+└── README.md
 ```
 
-## 5. API REST
+## Banco de dados
 
-| Método | Rota | Função |
-|---|---|---|
-| GET | `/api/saude` | Verifica servidor e MongoDB |
-| GET | `/api/categorias` | Lista as sete categorias |
-| POST | `/api/estudantes` | Cria ou recupera estudante pelo identificador |
-| GET | `/api/estudantes/:id` | Consulta preferências |
-| PUT | `/api/estudantes/:id/preferencias` | Salva categorias selecionadas |
-| GET | `/api/estudantes/:id/publicacoes` | Lista publicações das categorias salvas |
-| GET | `/api/push/chave-publica` | Consulta chave VAPID pública |
-| POST | `/api/estudantes/:id/inscricoes` | Registra inscrição push do dispositivo |
-| DELETE | `/api/estudantes/:id/inscricoes` | Remove inscrição push do dispositivo |
-| POST | `/api/admin/publicacoes` | Valida, cadastra publicação e dispara push (token administrativo) |
+O banco `mural_universitario` utiliza três coleções:
 
-Exemplos de JSON: identificação `{"identificador":"aluno01"}`, preferências `{"categorias":["moradia","estagios"]}`, publicação `{"categoria":"moradia","texto":"Apartamento disponível"}`. A rota administrativa requer `Authorization: Bearer <ADMIN_TOKEN>`; a ferramenta de terminal faz isso automaticamente. A chave VAPID privada fica no servidor.
+- `estudantes`: identificação e categorias selecionadas.
+- `publicacoes`: categoria, conteúdo e data de cadastro.
+- `inscricoes`: dados necessários ao envio de notificações para cada dispositivo.
 
-## 6. Banco de dados
+## Testes e limitações
 
-- `estudantes`: `_id` (identificador informado), `categorias` (array), `criadoEm`, `atualizadoEm`.
-- `publicacoes`: `_id` (ObjectId MongoDB), `categoria`, `texto`, `criadoEm`.
-- `inscricoes`: `_id` (endpoint único), `estudanteId`, `subscription` (endpoint e chaves do navegador), `updatedAt`.
+```bash
+npm test
+```
 
-A separação das inscrições permite vários dispositivos por estudante. A consulta MongoDB `{categorias: categoria}` seleciona documentos cujo array contém aquela categoria. O feed utiliza `$in` com as preferências salvas. Trocar estudante no mesmo dispositivo desativa a inscrição anterior; o novo estudante precisa ativá-la novamente.
+Os testes unitários verificam as regras de validação e a seleção de destinatários com simulações. Consulte [STATUS_TESTES.md](STATUS_TESTES.md) para conhecer os testes realizados e os que ainda precisam de validação real.
 
-## 7. Testes e problemas comuns
+O projeto possui identificação simplificada por matrícula ou identificador, conforme o objetivo acadêmico. Não se destina à implantação pública permanente sem melhorias de autenticação, autorização e proteção de dados. O uso de notificações depende de permissão, compatibilidade e conectividade do dispositivo.
 
-Execute `npm test` para testar regras e seleção de notificações usando simulações, sem MongoDB. Os testes unitários não substituem os testes reais de integração e smartphone.
+## Aprendizados
 
-- `node` não reconhecido: instale Node.js e reabra o terminal.
-- `ECONNREFUSED 127.0.0.1:27017`: inicie o serviço MongoDB.
-- `EADDRINUSE`: encerre o outro processo usando a porta 5000 ou ajuste `PORT` e `API_URL` no `.env` e a porta do ngrok.
-- Token inválido: confira se o servidor e terminal estão na mesma pasta e usam o mesmo `.env`.
-- Push sem permissão: revise as permissões de notificação do navegador e do sistema operacional; confirme HTTPS e inscrição ativa. Se as chaves VAPID forem alteradas, ative novamente. O projeto aceita endpoints de serviços push conhecidos (Chrome/FCM, Firefox/Mozilla, Apple e WNS); navegadores com outro provedor podem exigir inclusão explícita de seu domínio em `src/regras.js`.
-- Se houver zero interessados, verifique as preferências salvas; se houver interessados mas zero inscritos, ative as notificações.
-- Se a interface estiver desatualizada após editar arquivos, recarregue com Ctrl+F5 ou atualize o service worker pelo DevTools. Em uma nova versão do shell offline, altere o nome do cache em `sw.js`.
+O projeto reúne conceitos de desenvolvimento web full stack, manipulação do DOM, programação assíncrona, APIs REST, banco de dados não relacional, integração entre cliente e servidor e notificações Push.
 
-## 8. Limites e segurança
-
-Projeto acadêmico demonstrativo, não pronto para publicação pública permanente. A identificação simplificada não comprova identidade e permite consultar/alterar preferências de identificadores conhecidos. Use identificadores e publicações fictícios durante a exposição via ngrok. Não coloque dados pessoais, chaves privadas ou credenciais no código. O ngrok expõe a aplicação temporariamente; encerre-o após os testes. A interface offline guarda apenas o shell, não os dados privados nem o feed; para consultar ou salvar publicações precisa de conexão. A notificação depende de permissão, serviço externo e condições do dispositivo.
+Para informações complementares sobre o código, consulte [ROTEIRO_ESTUDO.md](ROTEIRO_ESTUDO.md).
