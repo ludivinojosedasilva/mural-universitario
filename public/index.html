@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153b56">
+  <meta name="description" content="Mural digital de notícias e oportunidades da universidade.">
+  <title>Mural Universitário</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap topo-interno">
+      <div class="marca"><img src="/icons/icon-192.png" width="44" height="44" alt=""><div><span class="eyebrow">COMUNIDADE ACADÊMICA</span><h1>Mural Universitário</h1></div></div>
+      <button id="instalar" class="botao contorno" hidden>Instalar app</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <span class="eyebrow">INFORMAÇÃO QUE CONECTA</span>
+      <h2>Oportunidades ao seu alcance.</h2>
+      <p>Escolha os assuntos que você deseja acompanhar e receba as novidades da universidade.</p>
+    </section>
+    <p id="mensagem" role="status" aria-live="polite" hidden></p>
+    <section id="identificacao" class="painel">
+      <h2>Identificação do estudante</h2>
+      <p>Informe sua matrícula ou um identificador para acessar suas preferências.</p>
+      <form id="form-identificacao">
+        <label for="identificador">Matrícula ou identificador</label>
+        <input id="identificador" name="identificador" maxlength="40" pattern="[A-Za-z0-9_\-]+" autocomplete="username" required placeholder="Ex.: aluno01">
+        <button class="botao principal" type="submit">Acessar mural</button>
+      </form>
+      <p class="nota">Projeto acadêmico: identificação simplificada, sem senha. Use dados de teste.</p>
+    </section>
+    <div id="area-estudante" hidden>
+      <div class="sessao"><div><span class="eyebrow">ESTUDANTE</span><strong id="estudante-atual"></strong></div><button id="sair" class="botao secundario">Trocar estudante</button></div>
+      <section class="painel" aria-labelledby="titulo-preferencias">
+        <div class="cabecalho-painel"><div><span class="eyebrow">01 / PREFERÊNCIAS</span><h2 id="titulo-preferencias">Minhas categorias</h2></div><span id="total-categorias" class="contador"></span></div>
+        <p>Marque os temas que deseja acompanhar e salve suas escolhas.</p>
+        <form id="form-preferencias"><fieldset id="categorias"><legend class="sr-only">Categorias disponíveis</legend></fieldset><button type="submit" class="botao principal">Salvar preferências</button></form>
+      </section>
+      <section class="painel push" aria-labelledby="titulo-push">
+        <div><span class="eyebrow">02 / NOTIFICAÇÕES</span><h2 id="titulo-push">Receba avisos no celular</h2><p id="status-push">Ative as notificações para acompanhar novas publicações.</p></div>
+        <div class="acoes-push"><button id="ativar-push" class="botao principal">Ativar notificações</button><button id="desativar-push" class="botao secundario" hidden>Desativar</button></div>
+      </section>
+      <section class="painel publicacoes" aria-labelledby="titulo-feed">
+        <div class="cabecalho-painel"><div><span class="eyebrow">03 / MURAL</span><h2 id="titulo-feed">Publicações recentes</h2></div><button id="atualizar" class="botao secundario">Atualizar</button></div>
+        <p id="resumo-feed">Publicações das suas categorias salvas.</p>
+        <div id="lista-publicacoes" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap rodape"><span>Mural Universitário</span><span>T3 · Programação Web</span></footer>
+</body>
+</html>

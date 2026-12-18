@@ -1,0 +1,20 @@
+{
+  "name": "mural-universitario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "T3 de Programação Web - Mural na Universidade",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "setup": "node scripts/configurar.js",
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js",
+    "mural": "node linhaComando.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "mongodb": "^6.20.0",
+    "web-push": "^3.6.7"
+  }
+}
